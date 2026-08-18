@@ -1,41 +1,48 @@
 package org.example;
 
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
+
 import static io.restassured.RestAssured.given;
 
-public class UserClient {
-    private static final String BASE_URL = "https://stellarburgers.education-services.ru";
+public class UserClient extends BaseClient {
 
+    @Step("Регистрация пользователя")
     public Response register(User user) {
         return given()
-                .header("Content-type", "application/json")
+                .spec(requestSpecification)
                 .body(user)
-                .log().all() // Логируем запрос
                 .when()
-                .post(BASE_URL + "/api/auth/register")
+                .post("/api/auth/register")
                 .then()
-                .log().all() // Логируем ответ
+                .log().all()
                 .extract()
                 .response();
     }
 
+    @Step("Авторизация пользователя")
     public Response login(User user) {
         return given()
-                .header("Content-type", "application/json")
+                .spec(requestSpecification)
                 .body(user)
                 .when()
-                .post(BASE_URL + "/api/auth/login")
+                .post("/api/auth/login")
                 .then()
                 .log().ifError()
                 .extract()
                 .response();
     }
 
+    @Step("Удаление пользователя")
     public Response deleteUser(String accessToken) {
         return given()
-                .header("Content-type", "application/json")
+                .spec(requestSpecification)
                 .header("authorization", accessToken)
                 .when()
-                .delete(BASE_URL + "/api/auth/user");
+                .delete("/api/auth/user")
+                .then()
+                .log().ifError()
+                .extract()
+                .response();
     }
 }

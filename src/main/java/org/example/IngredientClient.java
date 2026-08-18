@@ -1,15 +1,18 @@
 package org.example;
 
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
+
 import static io.restassured.RestAssured.given;
 
-public class IngredientClient {
-    private static final String BASE_URL = "https://stellarburgers.education-services.ru";
+public class IngredientClient extends BaseClient {
 
+    @Step("Получение списка ингредиентов")
     public Response getIngredients() {
         return given()
+                .spec(requestSpecification)
                 .when()
-                .get(BASE_URL + "/api/ingredients")
+                .get("/api/ingredients")
                 .then()
                 .log().ifError()
                 .extract()
